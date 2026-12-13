@@ -1,227 +1,134 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ArrowUpRight, Moon, Sun, Close, Phone, Chat } from './Icons';
 
-const shreeLogo = '/logoshreeseed.png';
-
-export default function NavBar({ theme, toggleTheme }) {
+export default function NavBar({ theme, toggleTheme, settings }) {
   const pathname = usePathname();
+  const { brand, contact, navigation } = settings;
+  const shreeLogo = brand.logo;
+  const navItems = (navigation.items || []).map((item, i) => ({ id: `${i}-${item.href}`, path: item.href, label: item.label }));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navItems = [
-    { id: 'home', path: '/', label: 'Home' },
-    { id: 'products', path: '/products', label: 'Our Seeds' },
-    { id: 'research', path: '/research', label: 'R&D & Quality' },
-    { id: 'about', path: '/about', label: 'About Us' },
-    { id: 'contact', path: '/contact', label: 'Contact Us' }
-  ];
+  useEffect(() => { setMobileMenuOpen(false); }, [pathname]);
 
-  const getIsActive = (itemPath) => {
-    if (itemPath === '/') return pathname === '/';
-    return pathname.startsWith(itemPath);
-  };
+  const isActive = (itemPath) => (itemPath === '/' ? pathname === '/' : pathname.startsWith(itemPath));
+  const ThemeIcon = theme === 'light' ? Moon : Sun;
 
   return (
     <>
       <header className="navbar-header">
         <div className="container navbar-container">
-          {/* Logo */}
-          <Link href="/" className="nav-logo" style={{ display: 'flex', alignItems: 'center' }}>
-            <img src={shreeLogo} alt="Shree Seeds Tech Logo" style={{ height: '52px', width: 'auto', objectFit: 'contain' }} />
+          <Link href="/" className="nav-logo" aria-label={`${brand.name} home`}>
+            <img src={shreeLogo} alt={brand.name} />
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="nav-links">
+          <nav className="nav-links" aria-label="Main">
             {navItems.map((item) => {
-              const isActive = getIsActive(item.path);
+              const active = isActive(item.path);
               return (
-                <Link
-                  key={item.id}
-                  href={item.path}
-                  className={`nav-link ${isActive ? 'active' : ''}`}
-                  style={{ position: 'relative' }}
-                >
-                  {item.label}
-                  {isActive && (
-                    <motion.div
-                      layoutId="navActiveUnderline"
-                      style={{
-                        position: 'absolute',
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        height: '2px',
-                        backgroundColor: 'var(--primary-light)',
-                        zIndex: 1
-                      }}
-                      transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                <Link key={item.id} href={item.path} className={`nav-link ${active ? 'active' : ''}`}>
+                  {active && (
+                    <motion.span
+                      layoutId="navPill"
+                      className="nav-pill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                     />
                   )}
+                  {item.label}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Actions: Theme Toggle & Inquiry Button */}
           <div className="nav-actions">
-            {/* Theme Toggle Button */}
-            <button 
-              className="theme-toggle" 
-              onClick={toggleTheme} 
-              aria-label="Toggle visual theme"
-              title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
+            <button
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
             >
-              {theme === 'light' ? (
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-                </svg>
-              ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="4"></circle>
-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-                </svg>
-              )}
+              <ThemeIcon size={18} />
             </button>
 
-            {/* Quick Contact Button */}
-            <Link 
-              href="/contact" 
-              className="btn btn-primary btn-consultation" 
-              style={{ padding: '10px 20px', fontSize: '0.88rem' }}
-            >
-              <span>Quick Support</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m22 2-7 20-4-9-9-4Z"></path>
-                <path d="M22 2 11 13"></path>
-              </svg>
+            {navigation.ctaLabel && (
+            <Link href={navigation.ctaHref || '/contact'} className="btn btn-primary btn-consultation">
+              <span>{navigation.ctaLabel}</span>
+              <span className="btn-icon"><ArrowUpRight size={16} strokeWidth={2.5} /></span>
             </Link>
+            )}
 
-            {/* Mobile Hamburger Trigger */}
-            <button 
-              className={`hamburger ${mobileMenuOpen ? 'open' : ''}`} 
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle Navigation Menu"
+            <button
+              className={`hamburger ${mobileMenuOpen ? 'open' : ''}`}
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
             >
-              <span></span>
-              <span></span>
-              <span></span>
+              <span></span><span></span><span></span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Animate mobile slide drawer & backdrop */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <>
-            {/* Mobile Menu Backdrop */}
-            <motion.div 
-              className="mobile-nav-backdrop open" 
+            <motion.div
+              className="mobile-nav-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileMenuOpen(false)}
             />
-
-            {/* Mobile Nav Slide-over Drawer */}
-            <motion.div 
-              className="mobile-nav-drawer open"
-              initial={{ x: '100%' }}
+            <motion.div
+              className="mobile-nav-drawer"
+              initial={{ x: '110%' }}
               animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 220 }}
+              exit={{ x: '110%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 260 }}
             >
-              {/* Drawer Header */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', width: '100%' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <img src={shreeLogo} alt="Shree Seeds Tech Logo" style={{ height: '42px', width: 'auto', objectFit: 'contain' }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
+                <div style={{ background: '#fff', padding: '4px 10px', borderRadius: 12 }}>
+                  <img src={shreeLogo} alt={brand.name} style={{ height: 38, width: 'auto' }} />
                 </div>
-                <button 
-                  style={{ marginLeft: 'auto', background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', width: '32px', height: '32px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%' }}
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Close Mobile Menu"
-                  onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--primary-glow)'}
-                  onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                <button className="inquiry-drawer-close" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu">
+                  <Close size={18} strokeWidth={2.5} />
                 </button>
               </div>
 
-              {/* Dynamic Nav Links with Emojis */}
               <div className="mobile-nav-links">
-                {[
-                  { id: 'home', path: '/', label: 'Home Page', emoji: '🏠' },
-                  { id: 'products', path: '/products', label: 'Seed Catalog', emoji: '🌱' },
-                  { id: 'research', path: '/research', label: 'R&D Laboratory', emoji: '🔬' },
-                  { id: 'about', path: '/about', label: 'Our Story', emoji: '📜' },
-                  { id: 'contact', path: '/contact', label: 'Contact Us', emoji: '📞' }
-                ].map((item) => (
-                  <Link
+                {navItems.map((item, i) => (
+                  <motion.div
                     key={item.id}
-                    href={item.path}
-                    className={`mobile-nav-link ${getIsActive(item.path) ? 'active' : ''}`}
-                    onClick={() => setMobileMenuOpen(false)}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.08 + i * 0.05 }}
                   >
-                    <span style={{ fontSize: '1.25rem' }}>{item.emoji}</span>
-                    <span>{item.label}</span>
-                    <span className="arrow" style={{ marginLeft: 'auto', fontSize: '0.85rem', opacity: 0, transition: 'var(--transition)' }}>→</span>
-                  </Link>
+                    <Link href={item.path} className={`mobile-nav-link ${isActive(item.path) ? 'active' : ''}`}>
+                      <span className="num">{String(i + 1).padStart(2, '0')}</span>
+                      <span>{item.label}</span>
+                    </Link>
+                  </motion.div>
                 ))}
               </div>
 
-              {/* Brand Gujarati Slogan box */}
-              <div style={{ margin: '12px 0', padding: '12px', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-sm)', borderLeft: '4px solid var(--accent)', textAlign: 'center' }}>
-                <p style={{ color: 'var(--primary-light)', fontWeight: 700, fontStyle: 'italic', fontSize: '0.85rem', marginBottom: '2px', fontFamily: 'var(--font-heading)' }}>
-                  “ખેડૂત નો ગર્વ, ખેતર ની શાન”
+              <div style={{ marginTop: 'auto', paddingTop: 24, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <p className="serif" style={{ fontSize: '1.4rem', color: 'var(--primary)', lineHeight: 1.2 }}>
+                  {brand.sloganGu}
                 </p>
-                <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-                  “Sow better , Grow higher”
-                </span>
-              </div>
-
-              {/* Drawer Footer Actions */}
-              <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', borderTop: '1px solid var(--border-color)', paddingTop: '12px' }}>
-                {/* Double contact action buttons */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                  <a 
-                    href="tel:+918488893723" 
-                    className="btn btn-secondary"
-                    style={{ padding: '10px', fontSize: '0.82rem', borderRadius: '8px', display: 'flex', gap: '6px', whiteSpace: 'nowrap' }}
-                  >
-                    📞 Call Office
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                  <a href={`tel:${contact.phone}`} className="btn btn-secondary" style={{ padding: 12 }}>
+                    <Phone size={16} /> Call
                   </a>
-                  <a 
-                    href="https://wa.me/918488893723" 
-                    target="_blank" 
-                    className="btn btn-primary"
-                    style={{ padding: '10px', fontSize: '0.82rem', borderRadius: '8px', display: 'flex', gap: '6px', whiteSpace: 'nowrap' }}
-                  >
-                    💬 WhatsApp
+                  <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ padding: 12 }}>
+                    <Chat size={16} /> WhatsApp
                   </a>
                 </div>
-                
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-secondary)', padding: '10px 16px', borderRadius: '8px' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-muted)' }}>Dark Theme Mode</span>
-                  <button 
-                    className="theme-toggle" 
-                    onClick={toggleTheme}
-                    style={{ width: '32px', height: '32px', border: '1px solid var(--border-color)' }}
-                  >
-                    {theme === 'light' ? (
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-                      </svg>
-                    ) : (
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="4"></circle>
-                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-                      </svg>
-                    )}
-                  </button>
-                </div>
+                <button className="btn btn-secondary" onClick={toggleTheme} style={{ padding: 12 }}>
+                  <ThemeIcon size={16} /> {theme === 'light' ? 'Dark mode' : 'Light mode'}
+                </button>
               </div>
             </motion.div>
           </>

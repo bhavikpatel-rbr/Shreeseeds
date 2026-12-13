@@ -1,31 +1,28 @@
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
-import ClientShell from '../components/ClientShell';
+import { Plus_Jakarta_Sans, Instrument_Serif } from 'next/font/google';
 import '../index.css';
-
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-body',
-  display: 'swap',
-});
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-heading',
+  variable: '--font-sans',
   display: 'swap',
 });
 
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: ['400'],
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
+  display: 'swap',
+});
+
+// Light is the default (the logo is designed for a light background);
+// dark mode only when the visitor has picked it with the toggle.
 const themeScript = `
   (function() {
     try {
-      const savedTheme = localStorage.getItem('shree-seeds-theme');
-      if (savedTheme) {
-        document.documentElement.setAttribute('data-theme', savedTheme);
-      } else {
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
-      }
+      var savedTheme = localStorage.getItem('shree-seeds-theme-v2');
+      document.documentElement.setAttribute('data-theme', savedTheme === 'dark' ? 'dark' : 'light');
     } catch (e) {}
   })();
 `;
@@ -49,14 +46,12 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${plusJakarta.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${plusJakarta.variable} ${instrumentSerif.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <ClientShell>
-          {children}
-        </ClientShell>
+        {children}
       </body>
     </html>
   );

@@ -22,3 +22,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment & local database
+.env
+.env*.local
+prisma/dev.db
+prisma/dev.db-journal
+
+# Next.js build output
+.next
+
+# Uploaded media (back this folder up / use persistent storage in production)
+/uploads/*
+!/uploads/.gitkeep

@@ -2,10 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { ArrowRight, ArrowUpRight, Facebook, Instagram, Chat, MapPin, Phone, Mail } from './Icons';
+import RichText from './sections/RichText';
 
-const shreeLogo = '/logoshreeseed.png';
-
-export default function Footer() {
+export default function Footer({ settings }) {
+  const { brand, contact, social, navigation, footer } = settings;
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -18,108 +19,107 @@ export default function Footer() {
     }
   };
 
+  const whatsapp = `https://wa.me/${contact.whatsapp}`;
+
   return (
-    <footer className="footer">
+    <footer className="footer grain">
       <div className="container">
-        <div className="grid-4" style={{ gap: '40px' }}>
-          {/* Brand Info */}
+        {footer.ctaTitle && (
+          <div className="footer-cta">
+            <h2><RichText text={footer.ctaTitle} /></h2>
+            {footer.ctaButton && (
+              <a
+                href={`${whatsapp}?text=${encodeURIComponent(contact.whatsappMessage || '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-accent"
+                style={{ padding: '18px 30px', fontSize: '1rem' }}
+              >
+                {footer.ctaButton} <ArrowUpRight size={18} strokeWidth={2.5} />
+              </a>
+            )}
+          </div>
+        )}
+
+        <div className="grid-4" style={{ gap: 40, alignItems: 'start', gridTemplateColumns: '1.4fr 1fr 1.2fr 1.2fr' }}>
           <div>
-            <div className="footer-logo" style={{ display: 'flex', alignItems: 'center', marginBottom: '20px' }}>
-              <img src={shreeLogo} alt="Shree Seeds Tech Logo" style={{ height: '52px', width: 'auto', objectFit: 'contain' }} />
+            <div className="footer-logo">
+              <img src={brand.logo} alt={brand.name} />
             </div>
-            <div style={{ marginBottom: '16px' }}>
-              <p style={{ color: 'var(--accent)', fontWeight: 700, fontSize: '1rem', fontStyle: 'italic', marginBottom: '4px', fontFamily: 'var(--font-heading)' }}>
-                “ખેડૂત નો ગર્વ, ખેતર ની શાન”
-              </p>
-              <p style={{ fontSize: '0.85rem', opacity: 0.9, fontWeight: 500 }}>
-                “Sow better , Grow higher”
-              </p>
-            </div>
-            <p className="footer-desc" style={{ fontSize: '0.88rem' }}>
-              Shree Seeds Tech LLP is a leading provider of high quality research backed seeds designed to maximize yields and farmers profitability. Estd. 2022.
-            </p>
+            {footer.description && <p className="footer-desc">{footer.description}</p>}
             <div className="social-icons">
-              <a href="https://facebook.com" className="social-icon-btn" target="_blank" aria-label="Facebook">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
-              </a>
-              <a href="https://instagram.com" className="social-icon-btn" target="_blank" aria-label="Instagram">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zM17.5 6.5h.01"></path></svg>
-              </a>
-              <a href="https://wa.me/918488893723" className="social-icon-btn" target="_blank" aria-label="WhatsApp">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-              </a>
+              {social.facebook && <a href={social.facebook} className="social-icon-btn" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><Facebook size={18} /></a>}
+              {social.instagram && <a href={social.instagram} className="social-icon-btn" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><Instagram size={18} /></a>}
+              {contact.whatsapp && <a href={whatsapp} className="social-icon-btn" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><Chat size={18} /></a>}
             </div>
           </div>
 
-          {/* Quick Links */}
           <div>
-            <h4 className="footer-title">Quick Navigation</h4>
+            <h4 className="footer-title">Explore</h4>
             <ul className="footer-links">
-              <li><Link href="/">Home Page</Link></li>
-              <li><Link href="/products">Hybrid Crop Catalog</Link></li>
-              <li><Link href="/research">R&D Laboratory</Link></li>
-              <li><Link href="/about">About Shree Seeds</Link></li>
-              <li><Link href="/contact">Contact & FAQ</Link></li>
+              {(navigation.items || []).map((item, i) => (
+                <li key={i}><Link href={item.href}>{item.label}</Link></li>
+              ))}
             </ul>
           </div>
 
-          {/* Contact Details */}
           <div>
             <h4 className="footer-title">Registered Office</h4>
             <ul className="contact-info-list">
-              <li className="contact-info-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                <span style={{ fontSize: '0.88rem', lineHeight: '1.4' }}>
-                  Shed no.6, Jay-6, Jay industrial, Junagadh-Dhoraji Road, Makhiyala, Junagadh, Gujarat - 362011
-                </span>
-              </li>
-              <li className="contact-info-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-                <div>
-                  <a href="tel:+918488893723" style={{ display: 'block', fontWeight: 600 }}>+91 84888 93723</a>
-                  <span style={{ fontSize: '0.8rem', color: '#8da495' }}>Mon - Sat: 9:00 AM - 6:00 PM</span>
-                </div>
-              </li>
-              <li className="contact-info-item">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
-                <a href="mailto:info@shreeseedstech.com">info@shreeseedstech.com</a>
-              </li>
+              {contact.address && (
+                <li className="contact-info-item">
+                  <MapPin size={16} strokeWidth={2.2} />
+                  <span>{contact.address}</span>
+                </li>
+              )}
+              {contact.phone && (
+                <li className="contact-info-item">
+                  <Phone size={16} strokeWidth={2.2} />
+                  <div>
+                    <a href={`tel:${contact.phone}`} style={{ display: 'block', fontWeight: 600, color: '#fff' }}>{contact.phoneDisplay || contact.phone}</a>
+                    {contact.hours && <span style={{ fontSize: '0.8rem', opacity: 0.7 }}>{contact.hours}</span>}
+                  </div>
+                </li>
+              )}
+              {contact.email && (
+                <li className="contact-info-item">
+                  <Mail size={16} strokeWidth={2.2} />
+                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                </li>
+              )}
             </ul>
           </div>
 
-          {/* Newsletter */}
           <div>
-            <h4 className="footer-title">Newsletter</h4>
-            <p style={{ fontSize: '0.9rem', opacity: 0.85, lineHeight: 1.5 }}>
-              Subscribe to receive crop tips, seasonal sowing guides, and new hybrid release announcements.
-            </p>
+            <h4 className="footer-title">{footer.newsletterTitle || 'Newsletter'}</h4>
+            {footer.newsletterText && <p style={{ fontSize: '0.9rem', opacity: 0.8, lineHeight: 1.6 }}>{footer.newsletterText}</p>}
             <form className="newsletter-form" onSubmit={handleSubmit}>
               <input
                 type="email"
-                placeholder="Enter your email"
+                placeholder="Your email"
                 className="newsletter-input"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                aria-label="Email address"
               />
-              <button type="submit" className="newsletter-btn" aria-label="Subscribe to newsletter">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+              <button type="submit" className="newsletter-btn" aria-label="Subscribe">
+                <ArrowRight size={18} strokeWidth={2.5} />
               </button>
             </form>
             {subscribed && (
-              <p style={{ color: 'var(--accent)', fontSize: '0.85rem', marginTop: '10px', fontWeight: '500' }}>
-                ✓ Thank you! You've subscribed successfully.
+              <p style={{ color: 'var(--lime)', fontSize: '0.85rem', marginTop: 10, fontWeight: 500 }}>
+                Thank you! You're subscribed.
               </p>
             )}
           </div>
         </div>
 
-        {/* Footer Bottom */}
+        {footer.wordmark && <div className="footer-wordmark" aria-hidden="true">{footer.wordmark}</div>}
+
         <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} Shree Seeds Tech LLP. All rights reserved.</p>
-          <div style={{ display: 'flex', gap: '20px' }}>
-            <span style={{ color: 'var(--accent)', fontWeight: 600, fontSize: '0.85rem' }}>HAR KISHAN, HAMARE SATH.</span>
-          </div>
+          <p>© {new Date().getFullYear()} {brand.legalName}. All rights reserved.</p>
+          {brand.mantra && <span style={{ color: 'var(--lime)', fontWeight: 600, letterSpacing: '0.06em' }}>{brand.mantra}</span>}
         </div>
       </div>
     </footer>
