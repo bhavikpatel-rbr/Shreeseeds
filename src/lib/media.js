@@ -4,7 +4,8 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-export const UPLOAD_DIR = path.join(process.cwd(), 'uploads');
+// The live site keeps photos outside the code folder (UPLOAD_DIR in live.env).
+export const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads');
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const BUILT_IN_IMAGES = ['/hero_field.png', '/cotton_crop.png', '/castor_crop.png', '/cumin_crop.png', '/lab_research.png', '/shree-seeds-logo.png', '/logoshreeseed.png'];
 

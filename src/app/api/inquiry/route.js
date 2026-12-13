@@ -31,7 +31,7 @@ export async function POST(req) {
   // Bots fill every field, people never see this one.
   if (body.website) return NextResponse.json({ ok: true });
 
-  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'local';
+  const ip = req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || 'local';
   if (limited(ip)) return fail('Too many requests. Please call or WhatsApp us instead.', 429);
 
   const name = text(body.name, 80);

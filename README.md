@@ -39,3 +39,9 @@ For production, switch `provider` in `prisma/schema.prisma` to `postgresql` and 
 ## Going live
 
 See [DEPLOY.md](DEPLOY.md) for hosting, domain, HTTPS and backups.
+
+## Live from this Windows computer (free)
+
+- **Shree Seeds - GO LIVE.bat**: starts the live site at https://shreeseeds.garix.dpdns.org (Cloudflare tunnel `shreeseeds`, local port 9090). Keep its window open; the site and tunnel restart by themselves if they crash.
+- **Shree Seeds - UPDATE LIVE.bat**: puts the current code live with no downtime.
+- Live data (database, photos, daily backups on every update, logs) is in `C:\ShreeSeedsLive`, separate from the local test data. Scripts are in `live/`.

@@ -9,12 +9,13 @@ export async function middleware(request) {
 
   const session = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
   if (!session) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/admin/login';
-    url.search = '';
     const next = pathname + search;
-    if (next !== '/admin') url.searchParams.set('next', next);
-    return NextResponse.redirect(url);
+    const to = next === '/admin' ? '/admin/login' : `/admin/login?next=${encodeURIComponent(next)}`;
+    // Use the domain the visitor came on: behind the Cloudflare tunnel,
+    // request.nextUrl only knows the local address the server listens on.
+    const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || request.nextUrl.host;
+    const proto = (request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '')).split(',')[0];
+    return NextResponse.redirect(new URL(to, `${proto}://${host}`));
   }
   return NextResponse.next();
 }
