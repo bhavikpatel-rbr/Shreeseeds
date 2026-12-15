@@ -69,7 +69,7 @@ export default function MediaLibrary({ mode = 'pick', selected, onPick, canDelet
         <button type="button" className="adm-btn adm-btn-primary adm-btn-sm" onClick={() => input.current?.click()} disabled={busy}>
           {busy ? 'Uploading…' : '⬆ Upload photos'}
         </button>
-        <span className="adm-help">or drag &amp; drop · PNG, JPG, WebP, GIF, AVIF · max 5 MB</span>
+        <span className="adm-help">or drag &amp; drop · PNG, JPG, WebP, GIF, AVIF · max 4 MB</span>
         <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple hidden onChange={(e) => upload(e.target.files)} />
       </div>
       {message && <p className={message.kind === 'error' ? 'adm-error' : 'adm-success'} role="status">{message.text}</p>}

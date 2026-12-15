@@ -1,0 +1,122 @@
+// GENERATED from prisma/schema.prisma by scripts/pg-schema.mjs — do not edit by hand.
+// PostgreSQL version used on Vercel.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+/// Admin panel users. role: "super_admin" | "admin" | "editor"
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  role         String     @default("editor")
+  active       Boolean    @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  revisions    Revision[]
+}
+
+/// Site-wide settings stored as JSON per key, e.g. "contact", "brand", "navigation", "footer", "seo".
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// A page of the public site. Its content is an ordered list of sections.
+model Page {
+  id             String    @id @default(cuid())
+  slug           String    @unique // "" for home, "products", "about", ...
+  title          String // name shown in the admin panel
+  seoTitle       String?
+  seoDescription String?
+  published      Boolean   @default(true)
+  order          Int       @default(0)
+  sections       Section[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+/// One block on a page. `type` picks the renderer and the admin form;
+/// `data` holds every editable text, image and list of that block.
+model Section {
+  id        String   @id @default(cuid())
+  pageId    String
+  page      Page     @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  type      String
+  label     String? // optional name shown in the admin list
+  order     Int
+  visible   Boolean  @default(true)
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([pageId, order])
+}
+
+/// Seed catalog entries.
+model Product {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  name             String
+  category         String // cereals | pulses | oil | fibre | vegetables | spices
+  categoryLabel    String
+  image            String
+  yield            String
+  duration         String
+  spacing          String
+  benefits         String
+  seedRate         String
+  packaging        String
+  cropsRepresented String
+  featured         Boolean  @default(false)
+  visible          Boolean  @default(true)
+  order            Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([category, order])
+}
+
+/// Contact and product-enquiry form submissions.
+model Inquiry {
+  id           String   @id @default(cuid())
+  source       String // "contact" | "product"
+  name         String
+  phone        String
+  email        String?
+  location     String?
+  cropInterest String?
+  product      String?
+  quantity     String?
+  season       String?
+  message      String?
+  status       String   @default("new") // new | contacted | closed
+  note         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+/// Snapshot of an entity before each change, for undo / version history.
+model Revision {
+  id        String   @id @default(cuid())
+  entity    String // "section" | "page" | "product" | "setting"
+  entityId  String
+  data      Json
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId, createdAt])
+}

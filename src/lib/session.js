@@ -19,14 +19,14 @@ export async function signSession({ userId, role }) {
     .setSubject(userId)
     .setIssuedAt()
     .setExpirationTime(`${SESSION_MAX_AGE}s`)
-    .sign(secretKey());
+    .sign(await secretKey());
 }
 
 /** Returns { userId, role } or null when the token is missing, expired or forged. */
 export async function verifySession(token) {
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secretKey(), { algorithms: ['HS256'] });
+    const { payload } = await jwtVerify(token, await secretKey(), { algorithms: ['HS256'] });
     return { userId: payload.sub, role: payload.role };
   } catch {
     return null;
