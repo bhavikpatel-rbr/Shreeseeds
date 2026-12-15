@@ -522,6 +522,10 @@ export const SETTINGS_SCHEMAS = {
       { key: 'titleTemplate', label: 'Title pattern for other pages (%s = page title)', type: 'text' },
       { key: 'description', label: 'Default description', type: 'textarea' },
       { key: 'keywords', label: 'Keywords', type: 'stringList', itemLabel: 'Keyword' },
+      { key: 'siteUrl', label: 'Main website address (used by Google, e.g. https://www.shreeseedstech.com)', type: 'text' },
+      { key: 'shareImage', label: 'Share image (shown in Google, WhatsApp and Facebook previews, 1200×630)', type: 'image' },
+      { key: 'googleVerification', label: 'Google Search Console code (only the content="…" value)', type: 'text' },
+      { key: 'bingVerification', label: 'Bing Webmaster code (only the content="…" value)', type: 'text' },
     ],
   },
 };

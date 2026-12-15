@@ -50,10 +50,14 @@ export const DEFAULT_SETTINGS = {
     wordmark: 'Shree Seeds',
   },
   seo: {
-    defaultTitle: 'Shree Seeds Tech | Premium Hybrid Seeds & Smart Agriculture',
+    defaultTitle: 'Shree Seeds Tech | Hybrid Cotton, Castor & Cumin Seeds in Gujarat',
     titleTemplate: '%s | Shree Seeds Tech',
-    description: "Shree Seeds Tech is India's leading agricultural partner, providing next-generation hybrid seeds (Cotton, Castor, Cumin, Spices, Oil Seeds) with premium germination and high crop yield.",
-    keywords: ['Shree Seeds Tech', 'hybrid seeds', 'agriculture', 'crop seeds', 'cotton seeds', 'cumin seeds', 'castor seeds', 'high-yield seeds India'],
+    description: 'Shree Seeds Tech LLP, Junagadh (Gujarat): research-backed hybrid seeds of cotton, castor, cumin, wheat, bajra, pulses and vegetables with high germination and yield. Dealer network across Gujarat.',
+    keywords: ['Shree Seeds Tech', 'hybrid seeds Gujarat', 'cotton seeds Gujarat', 'BT cotton seeds', 'castor seeds', 'cumin seeds', 'jeera seeds', 'seed company Junagadh', 'hybrid bajra seeds', 'wheat seeds', 'કપાસ બિયારણ', 'એરંડા બિયારણ', 'જીરું બિયારણ', 'હાઇબ્રિડ બિયારણ'],
+    siteUrl: 'https://shreeseeds.vercel.app',
+    shareImage: '/og-image.png',
+    googleVerification: '',
+    bingVerification: '',
   },
 };
 
