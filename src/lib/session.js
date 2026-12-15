@@ -5,12 +5,22 @@ import { SignJWT, jwtVerify } from 'jose';
 export const SESSION_COOKIE = 'ss_admin_session';
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
-function secretKey() {
-  const secret = process.env.SESSION_SECRET;
+let cachedKey;
+async function secretKey() {
+  if (cachedKey) return cachedKey;
+  let secret = process.env.SESSION_SECRET;
+  const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.PRISMA_DATABASE_URL;
+  if (!secret && dbUrl && /^postgres(ql)?:\/\//.test(dbUrl)) {
+    // On hosted Postgres (Vercel) no extra secret has to be typed in: derive a stable
+    // one from the (private) database connection string. Changing that password logs everyone out.
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`shreeseeds-session:${dbUrl}`));
+    secret = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
   if (!secret || secret.length < 32) {
     throw new Error('SESSION_SECRET must be set (at least 32 characters) in .env.local');
   }
-  return new TextEncoder().encode(secret);
+  cachedKey = new TextEncoder().encode(secret);
+  return cachedKey;
 }
 
 export async function signSession({ userId, role }) {
